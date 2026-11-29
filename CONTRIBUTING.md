@@ -19,9 +19,7 @@ npm test
 
 `npm test` spawns the real bridge as a child process against a local HTTP server that answers the way the endpoint does. It asserts the parts that matter: handshake, `tools/list`, a tool call in both directions, a JSON-RPC error passing through untouched, a 401 passing through untouched, and that the key appears in no output.
 
-No key, no network, no account — the suite runs in a second and is the one CI runs.
-
-A live check against the real endpoint exists (`npm run test:live`) and is skipped unless `PININ_API_KEY` is set. Do not run it in CI with a real key.
+No key, no network, no account — the suite runs in a second, and it is the only thing CI runs. For a real check against the live endpoint, use [`examples/node-quickstart.mjs`](examples/node-quickstart.mjs): without `--restore` it only reads, and it never runs in CI.
 
 ## Adding a tool
 

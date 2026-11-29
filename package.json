@@ -47,8 +47,7 @@
   },
   "scripts": {
     "start": "node bin/pinin-mcp.mjs",
-    "test": "node test/bridge.test.mjs",
-    "test:live": "node test/live.test.mjs"
+    "test": "node test/bridge.test.mjs"
   },
   "dependencies": {},
   "devDependencies": {}
