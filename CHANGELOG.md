@@ -4,6 +4,15 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-11-30
+
+### Changed
+
+- The registry record has a title (`Pinin`) and says what the service actually costs: an Enterprise
+  plan, one credit per restoration. Directories that mirror the record inherit both.
+
+No change to the bridge or the tools.
+
 ## [1.1.1] — 2026-11-29
 
 ### Added
