@@ -1,6 +1,6 @@
 {
   "name": "pinin-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "MCP server for Pinin photo restoration — repair, colorize and upscale old photographs from Claude, Cursor, VS Code or any Model Context Protocol client.",
   "keywords": [
     "mcp",
@@ -39,6 +39,8 @@
   },
   "files": [
     "bin/",
+    "scripts/",
+    "tools.snapshot.json",
     "README.md",
     "LICENSE"
   ],
@@ -48,6 +50,7 @@
   "scripts": {
     "start": "node bin/pinin-mcp.mjs",
     "build": "node --check bin/pinin-mcp.mjs && node test/bridge.test.mjs",
+    "snapshot:tools": "node scripts/snapshot-tools.mjs",
     "test": "node test/bridge.test.mjs"
   },
   "dependencies": {},

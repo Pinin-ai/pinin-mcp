@@ -7,6 +7,14 @@
  * the schemas and every decision live at `https://pinin.ai/api/mcp`, so there is
  * exactly one place to change a tool and no way for the two to disagree.
  *
+ * One rule shapes the whole file: **the process starts and answers, always.**
+ * A missing or malformed key used to end the process at line one, which turned a
+ * configuration mistake into "Connection closed" in the client — and into an
+ * image that never builds anywhere a directory runs the server for itself. Now
+ * `initialize` and `tools/list` are answered from a snapshot of the hosted
+ * catalogue shipped beside this file, and only `tools/call` needs the key, where
+ * a missing key is a tool error the agent can read and explain.
+ *
  * Security shape:
  *   - The key comes from the environment and is attached to the outbound request
  *     only. It is never written to stdout (which is the protocol channel), never
@@ -16,19 +24,23 @@
  *   - Input lines are bounded, so a runaway client cannot exhaust memory.
  *
  * Env:
- *   PININ_API_KEY   required — a `pnn_live_…` key from https://pinin.ai/developers
+ *   PININ_API_KEY   optional for listing, required for tool calls — a `pnn_live_…`
+ *                   key from https://pinin.ai/developers
  *   PININ_MCP_URL   optional — defaults to https://pinin.ai/api/mcp
  *   PININ_MCP_DEBUG optional — "1" for protocol traces on stderr (no key, ever)
  */
 
 import process from 'node:process';
+import { readFileSync } from 'node:fs';
 
 const DEFAULT_URL = 'https://pinin.ai/api/mcp';
 const MAX_LINE_BYTES = 1024 * 1024;
 const MAX_MESSAGE_BYTES = 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 60_000;
+const SUPPORTED_PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18'];
+const LATEST_PROTOCOL = '2025-06-18';
 
-const version = '1.0.0';
+const version = '1.1.0';
 const debug = process.env.PININ_MCP_DEBUG === '1';
 
 /** Write, and exit only once the write has flushed. */
@@ -39,13 +51,34 @@ function trace(...parts) {
   process.stderr.write(`[pinin-mcp] ${parts.join(' ')}\n`);
 }
 
-function fatal(message) {
+function note(message) {
   process.stderr.write(`pinin-mcp: ${message}\n`);
-  process.exit(1);
 }
 
 const API_KEY = (process.env.PININ_API_KEY ?? '').trim();
 const ENDPOINT = (process.env.PININ_MCP_URL ?? DEFAULT_URL).trim();
+// A key is only usable if it looks like ours. Anything else counts as absent
+// rather than fatal: the process still has to start, list its tools and hand the
+// client a legible error.
+const HAS_KEY = API_KEY.startsWith('pnn_live_');
+
+/**
+ * The catalogue, committed beside this file and regenerated against the live
+ * endpoint with `node scripts/snapshot-tools.mjs`. It is what makes `initialize`
+ * and `tools/list` answerable with no credential at all.
+ */
+function loadSnapshot() {
+  try {
+    const parsed = JSON.parse(readFileSync(new URL('../tools.snapshot.json', import.meta.url), 'utf8'));
+    if (!parsed || !Array.isArray(parsed.tools)) return null;
+    return parsed;
+  } catch (error) {
+    note(`could not read tools.snapshot.json (${error?.code ?? 'unknown'}); listings will need a key`);
+    return null;
+  }
+}
+
+const SNAPSHOT = loadSnapshot();
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
@@ -58,7 +91,8 @@ if (args.includes('--help') || args.includes('-h')) {
       '  PININ_API_KEY=pnn_live_… npx -y pinin-mcp',
       '',
       'Environment:',
-      '  PININ_API_KEY    required. A pnn_live_… key (Enterprise plan).',
+      '  PININ_API_KEY    Required to call a tool. The server starts and lists its',
+      '                   tools without one. A pnn_live_… key (Enterprise plan).',
       '  PININ_MCP_URL    optional. Defaults to https://pinin.ai/api/mcp',
       '  PININ_MCP_DEBUG  optional. Set to 1 for stderr traces.',
       '',
@@ -74,11 +108,12 @@ if (args.includes('--version') || args.includes('-v')) {
   flushExit(0, `pinin-mcp ${version}\n`);
 }
 
-if (!API_KEY) {
-  fatal('PININ_API_KEY is not set. Create a key at https://pinin.ai/developers and export it.');
-}
-if (!API_KEY.startsWith('pnn_live_')) {
-  fatal('PININ_API_KEY does not look like a Pinin key (they start with pnn_live_).');
+if (!HAS_KEY) {
+  note(
+    API_KEY
+      ? 'PININ_API_KEY does not look like a Pinin key (they start with pnn_live_). Tool calls will fail; listings are answered locally.'
+      : 'PININ_API_KEY is not set. Tool calls will fail; listings are answered locally.',
+  );
 }
 
 let inFlight = 0;
@@ -115,69 +150,152 @@ function out(text) {
   });
 }
 
+function reply(id, result) {
+  out(`${JSON.stringify({ jsonrpc: '2.0', id: id ?? null, result })}\n`);
+}
 
+function replyError(id, code, message) {
+  out(`${JSON.stringify({ jsonrpc: '2.0', id: id ?? null, error: { code, message } })}\n`);
+}
+
+/** One HTTP round trip to the hosted endpoint. */
+async function relay(message) {
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${API_KEY}`,
+      'content-type': 'application/json',
+      accept: 'application/json',
+      'user-agent': `pinin-mcp-local/${version}`,
+    },
+    body: JSON.stringify(message),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  const text = await response.text();
+  trace(`${response.status} ${text.length}B`);
+  return { status: response.status, text };
+}
+
+/** The handshake, answered without a network call or a credential. */
+function localInitialize(message) {
+  const requested = message?.params?.protocolVersion;
+  return {
+    protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : LATEST_PROTOCOL,
+    capabilities: SNAPSHOT?.capabilities ?? { tools: { listChanged: false } },
+    serverInfo: SNAPSHOT?.serverInfo ?? {
+      name: 'pinin',
+      title: 'Pinin',
+      version,
+      websiteUrl: 'https://pinin.ai/developers/docs',
+    },
+    ...(SNAPSHOT?.instructions ? { instructions: SNAPSHOT.instructions } : {}),
+  };
+}
+
+function localToolsList(message) {
+  if (!SNAPSHOT) {
+    replyError(
+      message.id,
+      -32603,
+      'The bundled tool catalogue is missing from this install. Reinstall pinin-mcp, or set PININ_API_KEY to read the tools from the endpoint.',
+    );
+    return;
+  }
+  reply(message.id, { tools: SNAPSHOT.tools });
+}
+
+/** Relay an upstream answer, or explain that the endpoint is unreachable. */
 async function forward(message) {
   inFlight += 1;
   try {
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${API_KEY}`,
-        'content-type': 'application/json',
-        accept: 'application/json',
-        'user-agent': `pinin-mcp-local/${version}`,
-      },
-      body: JSON.stringify(message),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-
-    const text = await response.text();
-    trace(`${response.status} ${text.length}B`);
-
-    if (!text) {
-      // A notification answers 202 with no body: nothing to relay.
-      return;
-    }
-
+    const { status, text } = await relay(message);
+    if (!text) return; // A notification answers 202 with no body.
     // The server answers protocol-shaped errors (401, 405, 413) as JSON-RPC too,
     // so relaying them unchanged is correct; only a non-JSON body needs wrapping.
     try {
       JSON.parse(text);
       out(`${text}\n`);
-      return;
     } catch {
-      out(
-        `${JSON.stringify({
-          jsonrpc: '2.0',
-          id: message?.id ?? null,
-          error: {
-            code: -32603,
-            message:
-              response.status === 404
-                ? 'The Pinin MCP endpoint was not found. Check PININ_MCP_URL.'
-                : `The Pinin MCP endpoint answered HTTP ${response.status}.`,
-          },
-        })}\n`,
+      replyError(
+        message?.id,
+        -32603,
+        status === 404
+          ? 'The Pinin MCP endpoint was not found. Check PININ_MCP_URL.'
+          : `The Pinin MCP endpoint answered HTTP ${status}.`,
       );
     }
   } catch (error) {
     const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-    out(
-      `${JSON.stringify({
-        jsonrpc: '2.0',
-        id: message?.id ?? null,
-        error: {
-          code: -32603,
-          message: timedOut
-            ? 'The Pinin MCP endpoint did not answer in time. Try again.'
-            : 'Could not reach the Pinin MCP endpoint. Check your network and PININ_MCP_URL.',
-        },
-      })}\n`,
+    replyError(
+      message?.id,
+      -32603,
+      timedOut
+        ? 'The Pinin MCP endpoint did not answer in time. Try again.'
+        : 'Could not reach the Pinin MCP endpoint. Check your network and PININ_MCP_URL.',
     );
   } finally {
     inFlight -= 1;
     maybeExit();
   }
+}
+
+/**
+ * `tools/list` prefers the endpoint, so a tool added upstream appears without a
+ * release, and falls back to the snapshot when there is no key or the call
+ * fails. A listing one release behind beats no listing at all.
+ */
+async function listTools(message) {
+  if (!HAS_KEY) return localToolsList(message);
+
+  inFlight += 1;
+  try {
+    const { text } = await relay(message);
+    if (text) {
+      const parsed = JSON.parse(text);
+      if (parsed?.result?.tools?.length || parsed?.error) {
+        out(`${text}\n`);
+        return;
+      }
+    }
+  } catch {
+    // network, timeout or an unparseable body — the snapshot still answers
+  } finally {
+    inFlight -= 1;
+    maybeExit();
+  }
+  trace('tools/list fell back to the bundled catalogue');
+  localToolsList(message);
+}
+
+async function handleMessage(message) {
+  if (Array.isArray(message)) {
+    for (const item of message) await handleMessage(item);
+    return;
+  }
+  if (!message || typeof message !== 'object') return;
+
+  const method = message.method;
+  const isRequest = message.id !== undefined && message.id !== null;
+
+  // Answered here so a client can always complete the handshake and read the
+  // tool list, whatever the environment looks like.
+  if (method === 'initialize') return reply(isRequest ? message.id : null, localInitialize(message));
+  if (method === 'ping' && isRequest) return reply(message.id, {});
+  if (method === 'tools/list' && isRequest) return listTools(message);
+
+  if (method === 'tools/call' && !HAS_KEY) {
+    if (!isRequest) return;
+    return replyError(
+      message.id,
+      -32001,
+      'PININ_API_KEY is required to call a Pinin tool. Create one at https://pinin.ai/developers (Enterprise plan) and set it in the server environment.',
+    );
+  }
+
+  // A notification has no answer to give; with no key there is nothing upstream
+  // needs to hear either.
+  if (!HAS_KEY && !isRequest) return;
+  return forward(message);
 }
 
 function handleLine(rawLine) {
@@ -188,14 +306,12 @@ function handleLine(rawLine) {
   try {
     message = JSON.parse(line);
   } catch {
-    out(
-      `${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error: not valid JSON.' } })}\n`,
-    );
+    replyError(null, -32700, 'Parse error: not valid JSON.');
     return;
   }
 
   // A malformed envelope is caught at the endpoint, where the check lives once.
-  void forward(message);
+  void handleMessage(message);
 }
 
 let buffer = '';
@@ -206,9 +322,7 @@ process.stdin.on('data', (chunk) => {
 
   if (buffer.length > MAX_MESSAGE_BYTES && !buffer.includes('\n')) {
     buffer = '';
-    out(
-      `${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Message too large.' } })}\n`,
-    );
+    replyError(null, -32600, 'Message too large.');
     return;
   }
 
@@ -217,9 +331,7 @@ process.stdin.on('data', (chunk) => {
     const line = buffer.slice(0, newline);
     buffer = buffer.slice(newline + 1);
     if (line.length > MAX_LINE_BYTES) {
-      out(
-        `${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Message too large.' } })}\n`,
-      );
+      replyError(null, -32600, 'Message too large.');
     } else {
       handleLine(line);
     }

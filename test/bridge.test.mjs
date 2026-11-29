@@ -123,20 +123,37 @@ async function main() {
 
   console.log('\nRefusals and malformed input');
   {
-    const noKey = await runChild([JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })], {
-      PININ_API_KEY: '',
-      PININ_MCP_URL: url,
-    });
-    check('missing key → non-zero exit', noKey.code === 1, noKey.code);
+    // The process starts and serves the catalogue with no credential: a
+    // directory that containerises this repo has to be able to read the tools,
+    // and a client with a mis-set key has to see why instead of "Connection closed".
+    lastAuth = null;
+    const noKey = await runChild(
+      [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+        JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'pinin_list_modes', arguments: {} } }),
+      ],
+      { PININ_API_KEY: '', PININ_MCP_URL: url },
+    );
+    check('missing key → starts and exits cleanly', noKey.code === 0, noKey.code);
     check('missing key → explains itself on stderr', noKey.stderr.includes('PININ_API_KEY'), noKey.stderr.slice(0, 120));
+    check('missing key → initialize still answers', noKey.parsed[0]?.result?.serverInfo?.name === 'pinin', noKey.parsed[0]);
+    check('missing key → tools/list served from the snapshot', noKey.parsed[1]?.result?.tools?.length === 8, noKey.parsed[1]?.result?.tools?.length);
+    check('missing key → tools/call is a readable error', noKey.parsed[2]?.error?.code === -32001, noKey.parsed[2]);
+    check('missing key → nothing was sent upstream', lastAuth === null, lastAuth);
 
-    const wrongShape = await runChild([JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })], {
-      PININ_API_KEY: 'sk_whatever',
-      PININ_MCP_URL: url,
-    });
-    check('non-Pinin key → non-zero exit', wrongShape.code === 1, wrongShape.code);
+    const wrongShape = await runChild(
+      [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'pinin_get_account', arguments: {} } }),
+      ],
+      { PININ_API_KEY: 'sk_whatever', PININ_MCP_URL: url },
+    );
+    check('non-Pinin key → starts and exits cleanly', wrongShape.code === 0, wrongShape.code);
+    check('non-Pinin key → names the expected prefix', wrongShape.stderr.includes('pnn_live_'), wrongShape.stderr.slice(0, 160));
+    check('non-Pinin key → call refused with -32001', wrongShape.parsed[1]?.error?.code === -32001, wrongShape.parsed[1]);
 
-    const garbage = await runChild(['{"jsonrpc":', '{"jsonrpc":"2.0","id":3,"method":"ping"}'], {
+    const garbage = await runChild(['{"jsonrpc":', '{"jsonrpc":"2.0","id":3,"method":"resources/list"}'], {
       PININ_API_KEY: KEY,
       PININ_MCP_URL: url,
     });
@@ -146,11 +163,17 @@ async function main() {
 
   console.log('\nUnreachable endpoint');
   {
-    const result = await runChild([JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' })], {
-      PININ_API_KEY: KEY,
-      PININ_MCP_URL: 'http://127.0.0.1:1',
-    });
-    check('unreachable → JSON-RPC error, not a crash', result.parsed[0]?.error?.code === -32603, result.parsed[0]);
+    const result = await runChild(
+      [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+        JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'pinin_list_modes', arguments: {} } }),
+      ],
+      { PININ_API_KEY: KEY, PININ_MCP_URL: 'http://127.0.0.1:1' },
+    );
+    check('unreachable → initialize still answers', result.parsed[0]?.result?.serverInfo?.name === 'pinin', result.parsed[0]);
+    check('unreachable → tools/list falls back to the snapshot', result.parsed[1]?.result?.tools?.length === 8, result.parsed[1]?.result?.tools?.length);
+    check('unreachable → a call is a JSON-RPC error, not a crash', result.parsed[2]?.error?.code === -32603, result.parsed[2]);
     check('unreachable → no key in the message', !result.stdout.includes(KEY.slice(9)));
     check('unreachable → still exits cleanly', result.code === 0, result.code);
   }

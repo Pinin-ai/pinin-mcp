@@ -4,6 +4,27 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-29
+
+### Fixed
+
+- **The bridge no longer exits when the key is missing or malformed.** It used to `fatal()` on line one, so a
+  client with an unset variable saw only `Connection closed`, and a directory that containerises the repo
+  captured no tools at all. The process now starts, warns on stderr, and answers the handshake from the bundled
+  catalogue; `tools/call` returns a `-32001` error naming `PININ_API_KEY`.
+- **A `build` script exists**, because Glama generates its own Dockerfile and always runs `pnpm install &&
+  pnpm run build`. Without the script the image step died `ERR_PNPM_NO_SCRIPT` before anything was captured.
+
+### Added
+
+- **`tools.snapshot.json`** — the hosted catalogue (serverInfo, instructions, eight tool definitions with output
+  schemas), regenerated with `node scripts/snapshot-tools.mjs` against the live endpoint and shipped in the
+  package. `tools/list` prefers the endpoint and falls back to the snapshot.
+- **`initialize` is answered locally**, with protocol-version negotiation across 2024-11-05, 2025-03-26 and
+  2025-06-18 — no round trip at startup, and no way for the handshake to fail on the network.
+- **Bridge suite grew to 23 assertions**, including the no-key contract, the snapshot fallback and the
+  unreachable-endpoint fallback.
+
 ## [1.0.0] — 2026-11-29
 
 First public release. The MCP endpoint at `https://pinin.ai/api/mcp`, and the stdio bridge that reaches it.

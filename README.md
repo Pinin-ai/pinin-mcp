@@ -124,7 +124,11 @@ The local process is a bridge: it reads JSON-RPC on stdin, forwards each message
 
 The hosted endpoint decides nothing about pricing or entitlement. `api-v1` does, once, for the REST API, the webhooks and every integration (this server, n8n, Zapier, Make). Consequences worth knowing:
 
-- `tools/list` costs nothing and needs a key only to reach the endpoint.
+- `initialize` and `tools/list` are answered locally, from `tools.snapshot.json` — a copy of the hosted
+  catalogue committed beside the bridge. The server therefore starts and lists its eight tools with **no key
+  at all**, which is what lets a directory or a CI job containerise it, and it still picks up a tool added
+  upstream the moment a key is present. Only `tools/call` needs the key, and a missing one comes back as a
+  `-32001` message naming `PININ_API_KEY` rather than a process that exits with "Connection closed".
 - A refusal comes back in the API's own words — `insufficient_credits`, `api_requires_enterprise`, `invalid_api_key` — not rewritten into "something went wrong".
 - Your key is never logged, never echoed, never stored. It lives in the client's environment and in one request header.
 
