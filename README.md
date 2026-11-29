@@ -9,6 +9,7 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A518.17-3c873a.svg)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](https://modelcontextprotocol.io)
+[![Glama](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp/badges/score.svg)](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp)
 
 [Quick start](#quick-start) · [Tools](#tools) · [Clients](docs/clients.md) · [API docs](https://pinin.ai/developers/docs) · [Requirements](#requirements)
 
