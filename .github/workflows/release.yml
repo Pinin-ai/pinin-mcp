@@ -15,6 +15,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # The token lives in an environment secret; without this the job sees an
+    # empty NODE_AUTH_TOKEN and npm refuses with ENEEDAUTH.
+    environment: NPM_TOKEN
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
