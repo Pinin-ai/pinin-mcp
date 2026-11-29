@@ -1,5 +1,7 @@
 # Pinin MCP server
 
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
+
 **Restore old photographs from any MCP client.** This server exposes [Pinin](https://pinin.ai)'s
 photo restoration API as MCP tools, so an agent can take a scanned family photo, queue a
 restoration, follow the job to completion and hand back the finished image.
