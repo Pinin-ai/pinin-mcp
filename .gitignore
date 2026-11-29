@@ -1,8 +1,23 @@
-.venv/
-__pycache__/
-*.pyc
-.uv/
-dist/
-build/
-*.egg-info/
+# Dependencies are installed by CI, never committed.
+node_modules/
+package-lock.json.bak
+
+# Local keys and client config, which people copy into the repo by accident.
 .env
+.env.*
+!.env.example
+*.key
+pinin-*.json
+
+# Editor and OS noise.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/mcp.json
+
+# Build and test output.
+dist/
+coverage/
+*.log
+npm-debug.log*

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 18.17 is the floor the package declares: fetch and AbortSignal.timeout.
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Bridge protocol suite
+        run: npm test
+
+  package:
+    name: package integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: No dependencies
+        run: |
+          node -e '
+            const pkg = require("./package.json");
+            const deps = Object.keys(pkg.dependencies ?? {});
+            if (deps.length) {
+              console.error("✗ this package must ship with no dependencies, found:", deps.join(", "));
+              process.exit(1);
+            }
+            console.log("✓ no dependencies");
+          '
+
+      - name: The published tarball contains the bridge
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const [tarball] = require("./pack.json");
+            const files = tarball.files.map((f) => f.path);
+            const required = ["bin/pinin-mcp.mjs", "README.md", "LICENSE", "package.json"];
+            const missing = required.filter((f) => !files.includes(f));
+            if (missing.length) {
+              console.error("✗ missing from the tarball:", missing.join(", "));
+              console.error("  is `bin` still listed in package.json files[]?");
+              process.exit(1);
+            }
+            console.log(`✓ ${files.length} files ship, including the bridge`);
+          '
+
+      - name: server.json matches the MCP registry schema
+        run: |
+          curl -fsS https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json -o schema.json
+          npx --yes ajv-cli@5 validate --spec=draft7 --strict=false -s schema.json -d server.json

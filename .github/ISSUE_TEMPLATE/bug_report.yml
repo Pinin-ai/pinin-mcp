@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in the bridge or the endpoint behaved differently from the docs.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste an API key, a signed download URL, or a photograph you would not share publicly.**
+        A key looks like `pnn_live_…`. Redact it as `pnn_live_<redacted>`.
+
+        Security problems go to security@pinin.ai, never here — see [SECURITY.md](https://github.com/UmbertoBiz/pinin-mcp/blob/main/SECURITY.md).
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options:
+        - The stdio bridge (`npx pinin-mcp`)
+        - The hosted endpoint (`https://pinin.ai/api/mcp`) used directly
+        - A specific client
+        - The documentation
+    validations:
+      required: true
+
+  - type: input
+    id: client
+    attributes:
+      label: Client and version
+      description: For example "Claude Desktop 0.9.x on macOS 15", or "fetch() in Node 22".
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Node version (`node --version`), and whether `PININ_MCP_URL` or `PININ_MCP_DEBUG` was set.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The tool result or JSON-RPC error, verbatim. Include the `code` and `request_id` if the API returned one.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. npx -y pinin-mcp with PININ_MCP_DEBUG=1
+        2. call pinin_restore_photo with …
+        3. …
+    validations:
+      required: true

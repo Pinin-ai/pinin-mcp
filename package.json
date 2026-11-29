@@ -1,0 +1,55 @@
+{
+  "name": "pinin-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Pinin photo restoration — repair, colorize and upscale old photographs from Claude, Cursor, VS Code or any Model Context Protocol client.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "pinin",
+    "photo-restoration",
+    "image-restoration",
+    "photo-repair",
+    "colorization",
+    "colorize",
+    "upscale",
+    "image-upscaling",
+    "old-photos",
+    "claude",
+    "claude-desktop",
+    "cursor",
+    "vscode"
+  ],
+  "homepage": "https://pinin.ai/developers/docs",
+  "bugs": {
+    "url": "https://github.com/UmbertoBiz/pinin-mcp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UmbertoBiz/pinin-mcp.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Pinin SRL",
+    "url": "https://pinin.ai"
+  },
+  "type": "module",
+  "bin": {
+    "pinin-mcp": "bin/pinin-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node bin/pinin-mcp.mjs",
+    "test": "node test/bridge.test.mjs",
+    "test:live": "node test/live.test.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

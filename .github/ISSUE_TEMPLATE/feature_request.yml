@@ -1,0 +1,36 @@
+name: Feature request
+description: A capability you need, or a tool that does not exist yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tools are declared by the Pinin service, not by this repository — `tools/list` is forwarded, so a tool added upstream appears in every client without a release here. That means a request for a *new tool* is a request about the API, and it is still worth filing: this is where it gets read.
+
+  - type: textarea
+    id: job
+    attributes:
+      label: What are you trying to do?
+      description: The job, not the interface. "Restore a folder of scans nightly and email me the failures" is more useful than "add a folder argument".
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: What do you do today instead?
+      description: The workaround, and what makes it painful.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where would this live?
+      options:
+        - A tool on the API (visible to every MCP client)
+        - The bridge (a flag, a behaviour, a transport detail)
+        - Documentation
+        - A different integration (n8n, Zapier, Make)
+    validations:
+      required: true

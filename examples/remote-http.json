@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pinin": {
+      "type": "http",
+      "url": "https://pinin.ai/api/mcp",
+      "headers": {
+        "Authorization": "Bearer pnn_live_your_key_here"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pinin": {
+      "command": "npx",
+      "args": ["-y", "pinin-mcp"],
+      "env": {
+        "PININ_API_KEY": "pnn_live_your_key_here"
+      }
+    }
+  }
+}

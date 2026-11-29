@@ -1,0 +1,43 @@
+name: Release
+
+# Publishing needs an NPM_TOKEN repository secret (a granular token with
+# read/write on the `pinin-mcp` package). Without it this workflow fails on the
+# publish step and nothing is released.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: The tag matches package.json
+        run: |
+          node -e '
+            const version = require("./package.json").version;
+            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            if (version !== tag) {
+              console.error(`✗ tag ${tag} does not match package.json ${version}`);
+              process.exit(1);
+            }
+            console.log(`✓ releasing ${version}`);
+          '
+
+      - name: Test
+        run: npm test
+
+      - name: Publish with provenance
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
