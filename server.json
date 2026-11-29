@@ -34,9 +34,23 @@
       "environmentVariables": [
         {
           "name": "PININ_API_KEY",
-          "description": "Enterprise API key (pnn_live_…). Without one the bridge serves the tool catalogue and returns errors from the endpoint.",
-          "isRequired": true,
+          "description": "Enterprise API key (pnn_live_…) from https://pinin.ai/developers. Required to call a tool; the server starts and lists its eight tools without one.",
+          "isRequired": false,
           "isSecret": true
+        },
+        {
+          "name": "PININ_MCP_URL",
+          "description": "Override the hosted endpoint.",
+          "isRequired": false,
+          "format": "string",
+          "default": "https://pinin.ai/api/mcp"
+        },
+        {
+          "name": "PININ_MCP_DEBUG",
+          "description": "Set to 1 for stderr protocol traces.",
+          "isRequired": false,
+          "format": "string",
+          "default": "0"
         }
       ]
     }
