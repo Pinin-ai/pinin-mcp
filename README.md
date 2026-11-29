@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](https://modelcontextprotocol.io)
 
-[Quick start](#quick-start) · [Tools](#tools) · [Clients](docs/clients.md) · [API docs](https://pinin.ai/developers/docs) · [Pricing](#pricing-and-limits)
+[Quick start](#quick-start) · [Tools](#tools) · [Clients](docs/clients.md) · [API docs](https://pinin.ai/developers/docs) · [Requirements](#requirements)
 
 </div>
 
