@@ -43,6 +43,13 @@ PININ_API_KEY=pk_live_... uvx --from git+https://github.com/UmbertoBiz/pinin-mcp
 uv tool install --from git+https://github.com/UmbertoBiz/pinin-mcp pinin-mcp
 ```
 
+Or with Docker (stdio — pass `-i` and the key):
+
+```bash
+docker build -t pinin-mcp .
+docker run -i --rm -e PININ_API_KEY=pk_live_... pinin-mcp
+```
+
 Or from a checkout:
 
 ```bash
