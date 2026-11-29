@@ -1,8 +1,18 @@
 name: Release
 
-# Publishing needs an NPM_TOKEN repository secret (a granular token with
-# read/write on the `pinin-mcp` package). Without it this workflow fails on the
-# publish step and nothing is released.
+# Publishes `pinin-mcp` from a tag using npm trusted publishing (OIDC) — no
+# long-lived token, nothing to rotate, and it keeps working after npm stops
+# accepting 2FA-bypass tokens for publishing (January 2027).
+#
+# Requirements, set once on npmjs.com → package → Settings → Trusted Publisher:
+#   Organization or user: UmbertoBiz
+#   Repository:           pinin-mcp
+#   Workflow filename:    release.yml
+#   Environment name:     (leave empty — this job declares none)
+#   Allowed actions:      publish
+#
+# Changing the workflow filename, the environment or the repo owner here means
+# changing them there too, or publishing fails with 403/404 on PUT.
 on:
   push:
     tags: ["v*"]
@@ -10,20 +20,19 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # OIDC — this is what npm authenticates
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # The token lives in an environment secret; without this the job sees an
-    # empty NODE_AUTH_TOKEN and npm refuses with ENEEDAUTH.
-    environment: NPM_TOKEN
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24 # trusted publishing needs Node >= 22.14
+
+      # Node 24 ships npm 11.x; trusted publishing needs npm >= 11.5.1.
+      - run: npm install -g npm@latest
 
       - name: The tag matches package.json
         run: |
@@ -40,7 +49,8 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Publish with provenance
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish
+        run: |
+          npm --version
+          npm publish --access public
+
