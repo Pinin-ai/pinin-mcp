@@ -202,6 +202,7 @@ The server, yes: it is one file with no dependencies. The models are not in this
 | [docs/clients.md](docs/clients.md) | Per-client setup, Docker, remote HTTP |
 | [docs/errors.md](docs/errors.md) | Error codes and what to do about them |
 | [docs/pricing-and-limits.md](docs/pricing-and-limits.md) | Credits, plans, quotas, retention |
+| [GLAMA.md](GLAMA.md) | Glama listing settings, remote and Docker |
 | [pinin.ai/developers/docs](https://pinin.ai/developers/docs) | The REST API behind this server |
 | [pinin.ai/openapi.json](https://pinin.ai/openapi.json) | OpenAPI 3.1 description |
 | [pinin.ai/developers](https://pinin.ai/developers) | Console, keys, usage |
