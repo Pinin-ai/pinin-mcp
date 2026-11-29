@@ -4,6 +4,20 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-11-29
+
+### Added
+
+- `mcpName` in `package.json`, which is what lets the official MCP Registry verify that the
+  package on npm and the registry entry are the same server. The registry entry now lists both
+  transports: stdio through `npx -y pinin-mcp` and Streamable HTTP at `https://pinin.ai/api/mcp`.
+
+### Changed
+
+- Releases publish through npm trusted publishing (OIDC). No publish token exists, so there is
+  nothing to rotate and nothing that stops working when npm retires 2FA-bypass tokens in
+  January 2027.
+
 ## [1.1.0] — 2026-11-29
 
 ### Fixed

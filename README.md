@@ -216,10 +216,24 @@ The server, yes: it is one file with no dependencies. The models are not in this
 
 The same API, with the same gate:
 
-- **n8n** — community node `n8n-nodes-pinin`: restore, poll, cancel and download as workflow steps.
+- **n8n** — [community node `n8n-nodes-pinin`](https://github.com/UmbertoBiz/n8n-nodes-pinin): restore, poll, cancel and download as workflow steps.
 - **Zapier** — trigger on a finished restoration, plus actions for restore, get, cancel and usage.
 - **Make** — importable scenario blueprints on the plain HTTP module.
 - **REST** — <https://pinin.ai/developers/docs>.
+
+## Where to find it
+
+The endpoint is registered with the official MCP Registry and indexed by the directories below. The registry entry carries both transports, so a client can install the npm package or connect to the remote URL from the same record.
+
+| | |
+|---|---|
+| Official MCP Registry | [`io.github.UmbertoBiz/pinin`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.UmbertoBiz%2Fpinin) — remote + npm, current version |
+| npm | [`pinin-mcp`](https://www.npmjs.com/package/pinin-mcp) — published from this repository over OIDC, with provenance |
+| Glama | [connector](https://glama.ai/mcp/connectors/io.github.UmbertoBiz/pinin) · [server page](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp) |
+| mcpservers.org | Submitted — free tier, in review |
+| awesome-mcp-servers | [PR #21169](https://github.com/punkpeye/awesome-mcp-servers/pull/21169) |
+| awesome-remote-mcp-servers | [PR #6506](https://github.com/punkpeye/awesome-remote-mcp-servers/pull/6506) |
+| PulseMCP | Ingests the official registry; listings appear there on the next crawl |
 
 ## Contributing
 
