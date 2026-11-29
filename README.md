@@ -119,4 +119,4 @@ claude mcp add pinin --env PININ_API_KEY=pk_live_... -- uvx --from git+https://g
 ## License
 
 MIT — this server's code. Pinin itself is a proprietary, hosted service; nothing here relicenses
-it, and using the API requires an account and is governed by <https://pinin.ai/terms>.
+it, and using the API requires an account and is governed by <https://pinin.ai/terms-conditions>.
