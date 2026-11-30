@@ -4,6 +4,22 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.1.3] — 2026-11-30
+
+### Added
+
+- `icon` on the registry record — the 400×400 brand mark at
+  `assets/logo-400.png`. Directories that mirror the official registry (mcptry,
+  Glama, the Docker catalog importers) had a grey placeholder until now.
+
+### Changed
+
+- The hosted endpoint stopped sending `WWW-Authenticate: Bearer` on its 401.
+  That header is the OAuth discovery signal, so clients looked for
+  authorization-server metadata that does not exist and directory checkers
+  classified an API-key server as OAuth. The public 401 now carries
+  `X-Auth-Scheme: api-key` and the docs URL instead.
+
 ## [1.1.2] — 2026-11-30
 
 ### Changed
