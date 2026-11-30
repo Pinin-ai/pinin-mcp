@@ -10,8 +10,20 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 - The registry record has a title (`Pinin`) and says what the service actually costs: an Enterprise
   plan, one credit per restoration. Directories that mirror the record inherit both.
+- `PININ_API_KEY` is declared `isRequired: false`, which it has been in behaviour since 1.1.0. The
+  1.1.1 record was published before that correction, so this release carries it.
 
-No change to the bridge or the tools.
+### Added
+
+- `.github/workflows/publish-mcp.yml` — publishes `server.json` to the official MCP Registry on
+  every version tag, or by hand, using GitHub OIDC (`mcp-publisher login github-oidc` and a
+  cosign-verified binary). No stored token. It waits for the npm tarball at that version to exist
+  first, because the registry verifies `mcpName` against the published package.
+- `llms-install.md` — the install file directories and coding agents open: both connection modes,
+  key acquisition, the eight tools with their costs, and the failure modes worth knowing.
+- `lhm.plugin.json` — the LobeHub Marketplace owner declaration, captured from the bridge itself
+  with `lhm plugin init --stdio`, so it lists the eight tools with their real schemas.
+- `assets/logo-400.png` — the 400×400 mark that directory listings ask for.
 
 ## [1.1.1] — 2026-11-29
 
