@@ -3,7 +3,7 @@
   "authorUrl": "https://pinin.ai",
   "description": "Restore, colorize and upscale old photographs from any MCP client — damage repair, colour for black-and-white scans, sharper soft focus. Connects to Pinin's hosted API; every image costs one credit, refunded if the job fails.",
   "homepage": "https://pinin.ai/developers/docs",
-  "identifier": "pinin",
+  "identifier": "umbertobiz-pinin-mcp",
   "name": "Pinin",
   "prompts": [],
   "resources": [],

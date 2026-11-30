@@ -1,5 +1,7 @@
 # Dependencies are installed by CI, never committed.
 node_modules/
+.venv/
+__pycache__/
 package-lock.json.bak
 
 # Local keys and client config, which people copy into the repo by accident.
