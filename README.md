@@ -10,6 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](https://modelcontextprotocol.io)
 [![Glama](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp/badges/score.svg)](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp)
+[![mcptry](https://mcptry.com/badge/io.github.UmbertoBiz/pinin)](https://mcptry.com/servers/io.github.UmbertoBiz/pinin)
 
 [Quick start](#quick-start) · [Tools](#tools) · [Clients](docs/clients.md) · [API docs](https://pinin.ai/developers/docs) · [Requirements](#requirements)
 
@@ -230,6 +231,7 @@ The endpoint is registered with the official MCP Registry and indexed by the dir
 | Official MCP Registry | [`io.github.UmbertoBiz/pinin`](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.UmbertoBiz%2Fpinin) — remote + npm, current version |
 | npm | [`pinin-mcp`](https://www.npmjs.com/package/pinin-mcp) — published from this repository over OIDC, with provenance |
 | Glama | [connector](https://glama.ai/mcp/connectors/io.github.UmbertoBiz/pinin) · [server page](https://glama.ai/mcp/servers/UmbertoBiz/pinin-mcp) |
+| mcptry | [Pinin](https://mcptry.com/servers/io.github.UmbertoBiz/pinin) — uptime checks, browser playground, ranking |
 | mcpservers.org | Submitted — free tier, in review |
 | awesome-mcp-servers | [PR #21169](https://github.com/punkpeye/awesome-mcp-servers/pull/21169) |
 | awesome-remote-mcp-servers | [PR #6506](https://github.com/punkpeye/awesome-remote-mcp-servers/pull/6506) |
