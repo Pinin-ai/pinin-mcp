@@ -1,6 +1,6 @@
 {
   "name": "pinin-mcp",
-  "mcpName": "io.github.UmbertoBiz/pinin",
+  "mcpName": "io.github.Pinin-ai/pinin",
   "version": "1.1.3",
   "description": "MCP server for Pinin photo restoration — repair, colorize and upscale old photographs from Claude, Cursor, VS Code or any Model Context Protocol client.",
   "keywords": [
@@ -23,11 +23,11 @@
   ],
   "homepage": "https://pinin.ai/developers/docs",
   "bugs": {
-    "url": "https://github.com/UmbertoBiz/pinin-mcp/issues"
+    "url": "https://github.com/Pinin-ai/pinin-mcp/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/UmbertoBiz/pinin-mcp.git"
+    "url": "git+https://github.com/Pinin-ai/pinin-mcp.git"
   },
   "license": "MIT",
   "author": {

@@ -5,7 +5,7 @@ name: Release
 # accepting 2FA-bypass tokens for publishing (January 2027).
 #
 # Requirements, set once on npmjs.com → package → Settings → Trusted Publisher:
-#   Organization or user: UmbertoBiz
+#   Organization or user: Pinin-ai
 #   Repository:           pinin-mcp
 #   Workflow filename:    release.yml
 #   Environment name:     (leave empty — this job declares none)

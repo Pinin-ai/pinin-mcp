@@ -2,7 +2,7 @@ name: Publish to MCP Registry
 
 # Publishes server.json to registry.modelcontextprotocol.io on a version tag, using
 # GitHub OIDC — no stored token, no device flow. The registry verifies the
-# `io.github.UmbertoBiz/…` namespace from the OIDC identity and checks that the npm
+# `io.github.Pinin-ai/…` namespace from the OIDC identity and checks that the npm
 # package at the declared version carries a matching `mcpName`, so this job waits
 # for release.yml to publish the tarball before it publishes the metadata.
 

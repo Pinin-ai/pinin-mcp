@@ -8,7 +8,7 @@ body:
         **Do not paste an API key, a signed download URL, or a photograph you would not share publicly.**
         A key looks like `pnn_live_…`. Redact it as `pnn_live_<redacted>`.
 
-        Security problems go to security@pinin.ai, never here — see [SECURITY.md](https://github.com/UmbertoBiz/pinin-mcp/blob/main/SECURITY.md).
+        Security problems go to security@pinin.ai, never here — see [SECURITY.md](https://github.com/Pinin-ai/pinin-mcp/blob/main/SECURITY.md).
 
   - type: dropdown
     id: surface

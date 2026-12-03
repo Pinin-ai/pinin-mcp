@@ -96,5 +96,5 @@ First public release. The MCP endpoint at `https://pinin.ai/api/mcp`, and the st
 - Requires an Enterprise plan and a positive credit balance. One credit per image; refunded when a job fails.
 - Retention is 30 days from submission; every job reports `expires_at`.
 
-[Unreleased]: https://github.com/UmbertoBiz/pinin-mcp/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/UmbertoBiz/pinin-mcp/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.0.0

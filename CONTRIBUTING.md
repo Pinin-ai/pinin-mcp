@@ -12,7 +12,7 @@ Those two rules are why the whole client is 200 lines and why a refusal from the
 ## Running the tests
 
 ```bash
-git clone https://github.com/UmbertoBiz/pinin-mcp.git
+git clone https://github.com/Pinin-ai/pinin-mcp.git
 cd pinin-mcp
 npm test
 ```
