@@ -4,6 +4,23 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-12-03
+
+### Fixed
+
+- Publishing signs a provenance attestation again. 1.2.0 went out through the
+  `NPM_TOKEN` fallback, and npm only implies provenance for trusted publishing, so
+  that version carries no attestation while every earlier one does. The workflow now
+  passes `--provenance` explicitly, on both credential paths.
+
+### Notes
+
+- No functional difference from 1.2.0; this release exists to restore the
+  attestation. Both versions were published with a token because npm rejects the
+  immutable OIDC subject claims GitHub now issues for this account
+  ([npm/cli#9969](https://github.com/npm/cli/issues/9969)). The fallback step and the
+  secret are removed once that is fixed.
+
 ## [1.2.0] — 2026-12-03
 
 ### Changed
@@ -107,6 +124,7 @@ First public release. The MCP endpoint at `https://pinin.ai/api/mcp`, and the st
 - Requires an Enterprise plan and a positive credit balance. One credit per image; refunded when a job fails.
 - Retention is 30 days from submission; every job reports `expires_at`.
 
-[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.1
 [1.2.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.0
 [1.0.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.0.0
