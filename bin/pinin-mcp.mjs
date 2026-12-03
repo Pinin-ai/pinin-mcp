@@ -30,6 +30,7 @@
  *   PININ_MCP_DEBUG optional — "1" for protocol traces on stderr (no key, ever)
  */
 
+import { createRequire } from 'node:module';
 import process from 'node:process';
 import { readFileSync } from 'node:fs';
 
@@ -40,7 +41,9 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const SUPPORTED_PROTOCOLS = ['2024-11-05', '2025-03-26', '2025-06-18'];
 const LATEST_PROTOCOL = '2025-06-18';
 
-const version = '1.1.0';
+// The bridge reports the version of the package it shipped in, not a constant that
+// has to be remembered at release time.
+const version = createRequire(import.meta.url)('../package.json').version;
 const debug = process.env.PININ_MCP_DEBUG === '1';
 
 /** Write, and exit only once the write has flushed. */
@@ -182,11 +185,11 @@ function localInitialize(message) {
   return {
     protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : LATEST_PROTOCOL,
     capabilities: SNAPSHOT?.capabilities ?? { tools: { listChanged: false } },
-    serverInfo: SNAPSHOT?.serverInfo ?? {
-      name: 'pinin',
-      title: 'Pinin',
+    serverInfo: {
+      ...(SNAPSHOT?.serverInfo ?? { name: 'pinin', title: 'Pinin', websiteUrl: 'https://pinin.ai/developers/docs' }),
+      // The snapshot records what the endpoint answered when it was generated;
+      // the client must still be told which build it is actually talking to.
       version,
-      websiteUrl: 'https://pinin.ai/developers/docs',
     },
     ...(SNAPSHOT?.instructions ? { instructions: SNAPSHOT.instructions } : {}),
   };

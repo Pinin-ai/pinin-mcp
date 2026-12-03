@@ -4,6 +4,16 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-12-03
+
+### Fixed
+
+- The bridge reports the build it actually is. `--version`, the `User-Agent` sent to
+  the API and the `serverInfo` returned at handshake now all read `package.json`
+  instead of a constant last touched in 1.1.0, and the bundled snapshot's server
+  version no longer overrides it. Clients were told `pinin-mcp 1.1.0`, and
+  `serverInfo.version` said `1.0.0`, on every release since.
+
 ## [1.2.1] — 2026-12-03
 
 ### Fixed
@@ -124,7 +134,8 @@ First public release. The MCP endpoint at `https://pinin.ai/api/mcp`, and the st
 - Requires an Enterprise plan and a positive credit balance. One credit per image; refunded when a job fails.
 - Retention is 30 days from submission; every job reports `expires_at`.
 
-[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.2
 [1.2.1]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.1
 [1.2.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.0
 [1.0.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.0.0
