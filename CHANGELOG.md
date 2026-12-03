@@ -4,6 +4,17 @@ All notable changes to `pinin-mcp`. Format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-03
+
+### Changed
+
+- The repository and the MCP registry namespace moved to the **Pinin-ai** organisation:
+  `io.github.UmbertoBiz/pinin` → `io.github.Pinin-ai/pinin`. The package name on npm is
+  unchanged, so `npx -y pinin-mcp` and existing installs keep working; only the registry
+  identity is new. The old namespace stays frozen at 1.1.3.
+- `repository`, `bugs` and the icon URL point at `github.com/Pinin-ai/pinin-mcp`, and
+  `glama.json` lists the organisation as maintainer.
+
 ## [1.1.3] — 2026-11-30
 
 ### Added
@@ -96,5 +107,6 @@ First public release. The MCP endpoint at `https://pinin.ai/api/mcp`, and the st
 - Requires an Enterprise plan and a positive credit balance. One credit per image; refunded when a job fails.
 - Retention is 30 days from submission; every job reports `expires_at`.
 
-[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Pinin-ai/pinin-mcp/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.2.0
 [1.0.0]: https://github.com/Pinin-ai/pinin-mcp/releases/tag/v1.0.0
