@@ -9,8 +9,13 @@
 [![Node](https://img.shields.io/badge/node-%E2%89%A518.17-3c873a.svg)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Model Context Protocol](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](https://modelcontextprotocol.io)
+
+<!-- Directory listings say where the server can be found; a build badge says what
+     it is. Kept on their own line so the strip above stays a status line. -->
+
 [![Glama](https://glama.ai/mcp/servers/Pinin-ai/pinin-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Pinin-ai/pinin-mcp)
 [![mcptry](https://mcptry.com/badge/io.github.Pinin-ai/pinin)](https://mcptry.com/servers/io.github.Pinin-ai/pinin)
+[![Pinin MCP server](https://mcprush.com/badge/pinin-mcp/card.svg)](https://mcprush.com/to/pinin-mcp?ref=badge)
 
 [Quick start](#quick-start) · [Tools](#tools) · [Clients](docs/clients.md) · [API docs](https://pinin.ai/developers/docs) · [Requirements](#requirements)
 
